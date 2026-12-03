@@ -22,12 +22,26 @@ class AuthFilter implements FilterInterface
 
         // Satu sesi pelanggan hanya boleh jika user_id valid
         if ($userId < 1) {
+            if ($request->isAJAX() || str_contains($request->getHeaderLine('Accept'), 'application/json')) {
+                return service('response')->setStatusCode(401)->setJSON([
+                    'success'  => false,
+                    'redirect' => base_url('login'),
+                    'message'  => 'Silakan masuk sebagai pelanggan terlebih dahulu.',
+                ]);
+            }
             return redirect()->to('/login')->with('error', 'Silakan masuk sebagai pelanggan terlebih dahulu.');
         }
 
         if ((new UserModel())->find($userId) === null) {
             $session->remove(['user_id', 'user_name', 'user_phone', 'cart', 'checkout_token']);
             $session->regenerate(true);
+            if ($request->isAJAX() || str_contains($request->getHeaderLine('Accept'), 'application/json')) {
+                return service('response')->setStatusCode(401)->setJSON([
+                    'success'  => false,
+                    'redirect' => base_url('login'),
+                    'message'  => 'Sesi pelanggan tidak valid. Silakan masuk kembali.',
+                ]);
+            }
             return redirect()->to('/login')->with('error', 'Sesi pelanggan tidak valid. Silakan masuk kembali.');
         }
 

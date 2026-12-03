@@ -3,24 +3,24 @@
 use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
-$routes->get('/', 'Auth::login');
+$routes->get('/', 'Dashboard::index');
 $routes->get('login', 'Auth::login');
 $routes->post('login', 'Auth::attempt');
 $routes->post('daftar', 'Auth::register');
 
-// Katalog dan detail boleh dilihat sebelum login.
+// Beranda, katalog, tambahan dekorasi, dan detail paket boleh dilihat sebelum login.
+$routes->get('dashboard', 'Dashboard::index');
 $routes->get('paket-dekorasi', 'Packages::index');
 $routes->get('paket/(:num)', 'Packages::detail/$1');
+$routes->get('tambahan-dekorasi', 'Customer::extras');
 
-// Semua halaman kerja pelanggan dan aksi keranjang hanya untuk pelanggan login.
-$routes->get('dashboard', 'Dashboard::index', ['filter' => 'auth']);
+// Semua halaman kerja pelanggan dan aksi keranjang/pemesanan hanya untuk pelanggan login.
 $routes->match(['get', 'post'], 'logout', 'Auth::logout');
 $routes->post('keranjang/paket/(:num)', 'Customer::addPackage/$1', ['filter' => 'auth']);
 $routes->post('pesan-sekarang/(:num)', 'Customer::directBook/$1', ['filter' => 'auth']);
 $routes->post('keranjang/tambahan/(:num)', 'Customer::addExtra/$1', ['filter' => 'auth']);
 $routes->post('keranjang/update/(:segment)', 'Customer::updateCart/$1', ['filter' => 'auth']);
 $routes->post('keranjang/hapus/(:segment)', 'Customer::removeCart/$1', ['filter' => 'auth']);
-$routes->get('tambahan-dekorasi', 'Customer::extras', ['filter' => 'auth']);
 $routes->get('keranjang', 'Customer::cart', ['filter' => 'auth']);
 $routes->get('pembayaran', 'Customer::payment', ['filter' => 'auth']);
 $routes->post('pembayaran', 'Customer::checkout', ['filter' => 'auth']);

@@ -350,7 +350,15 @@ $typeLabel = $typeLabels[$package['jenis_paket'] ?? ''] ?? ucfirst((string) ($pa
             });
 
             // Validate before submit
+            const IS_LOGGED_IN = <?= (session('user_id') || session('admin_id')) ? 'true' : 'false' ?>;
+            const LOGIN_URL = '<?= base_url('login') ?>';
+
             formPesan?.addEventListener('submit', (e) => {
+                if (!IS_LOGGED_IN) {
+                    e.preventDefault();
+                    window.location.href = LOGIN_URL;
+                    return;
+                }
                 if (!selectedDate) {
                     e.preventDefault();
                     showToast('Silakan pilih tanggal acara terlebih dahulu.', 'error');
@@ -373,6 +381,10 @@ $typeLabel = $typeLabels[$package['jenis_paket'] ?? ''] ?? ucfirst((string) ($pa
             }
 
             btnTambah?.addEventListener('click', async () => {
+                if (!IS_LOGGED_IN) {
+                    window.location.href = LOGIN_URL;
+                    return;
+                }
                 if (!selectedDate) {
                     showToast('Silakan pilih tanggal acara terlebih dahulu.', 'error');
                     openOverlay();
@@ -392,6 +404,11 @@ $typeLabel = $typeLabels[$package['jenis_paket'] ?? ''] ?? ucfirst((string) ($pa
                         body: body,
                         credentials: 'same-origin',
                     });
+                    if (res.status === 401) {
+                        const errData = await res.json().catch(() => ({}));
+                        window.location.href = errData.redirect || LOGIN_URL;
+                        return;
+                    }
                     const data = await res.json();
                     if (data.success) {
                         showToast('✓ Paket berhasil ditambahkan ke keranjang!', 'success');
